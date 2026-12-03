@@ -1,0 +1,90 @@
+<!--Hello!-->
+<!--Hope you find my project interesting! It was a learning process. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DESOLATE</title>
+  <link rel="stylesheet" href="CSS/style.css">
+  <link rel="stylesheet" href="CSS/site.css">
+</head>
+<body>
+<header>
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="play.html">Play</a></li>
+      <li><a href = "Surprise.html">What's this?</a></li>
+      <li><a href="ctrls.html">Controls</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+<!-- Start -->
+<div id="start-screen" class="screen active">
+  <img id="GameTitle" src="Images/Other/GameTitle.png" alt="DESOLATE">
+  <button id="start-btn">Start</button>
+</div>
+
+<!--Overworld-->
+<div id="world-screen" class="screen">
+  <div id="world">
+    <img id="OuterSpace" src="Images/Environment/OuterSpace.png" alt="space">
+    <img id="Planet" src="Images/Environment/Planet.png" alt="planet">
+    <img id="CatDance" src="Images/Environment/catdance.gif" alt="a dancer">
+    <img id="player" src="Images/Characters/player_side.png" alt="you, the player character">
+    <img id="catlitter" src="Images/Environment/catlitter.png" alt="cat litter box">
+    <div id="cats">
+      <img id="pete" src="Images/Characters/pete_leftsit.png" alt="pete npc character"> <!--my friend's cat Pete-->
+      <img id="monty" src="Images/Characters/monty_sit.png" alt="monty npc character"> <!--my cat Monty-->
+    </div> <!-- closing tag for cats-->
+    <div id="world-enemy" class="enemy-sprite"></div>
+  </div> <!--closing tag for world-->
+
+  <!--button controls-->
+  <div id="dpad">
+    <button data-direction="up">▲</button>
+    <button data-direction="left">◀</button>
+    <button data-direction="down">▼</button>
+    <button data-direction="right">▶</button>
+  </div>
+
+  <!--dialogue-->
+  <button id="talk-btn" hidden>Talk (E)</button> <!--hidden until the player is near the cats-->
+  <div id="dialogue-box" hidden>
+    <p id="dialogue-speaker"></p>
+    <p id="dialogue-text"></p>
+    <button id="dialogue-next">Next (E)</button>
+    <div id="dialogue-choices" hidden>
+      <button id="dialogue-ok">OK.</button>
+    </div>
+  </div> <!--closing tag for dialogue-box-->
+</div> <!--closing tag for world-screen-->
+
+<!---battle screen-->
+<div id="battle-screen" class="screen">
+  <div id="Enemy" class="enemy-sprite"></div>
+  <p>Player HP <span id="player-hp">125</span></p>
+  <div id="log"></div>
+  <p>Enemy HP: <span id="enemy-hp">100</span></p>
+  <button id="attack-btn">Attack</button>
+</div>
+
+<!-- death screen -->
+<div id="death-screen" class="screen">
+  <h1>Y O U   F E L L . . . </h1>
+  <p>All HOPE isn't lost yet!</p>
+  <button id="retry-btn">Continue</button>
+</div>
+</main>
+
+<!--linking scripts-->
+<script src="JS/character.js"></script>
+<script src="JS/ui.js"></script>
+<script src="JS/gameManager.js"></script>
+<script src="JS/main.js"></script>
+
+
+</body>
+</html>

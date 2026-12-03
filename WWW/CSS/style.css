@@ -1,4 +1,18 @@
 
+#GameTitle{
+  image-rendering: pixelated;
+  position: relative;
+  width: 300px;
+  height: 150px;
+}
+#start-btn {
+  display: block;
+  margin: 20px auto;
+  padding: 16px;
+  font-size: 18px;
+  cursor: pointer;
+  font-family: fantasy;
+}
 .screen {
   display: none;
 }
@@ -10,18 +24,15 @@
 /*world sizing*/
 #world {
   position: relative;
-  width: 1500px;
+  width: 1200px;
   height: 500px;
-  border: 2px solid rgb(0, 0, 0);
+  border: 5px solid rgb(0, 0, 0);
 }
-
-
 /* movement */
 #dpad {
   text-align: center;
   margin-top: 10px;
 }
-
 #dpad button {
   width: 70px;
   height: 70px;
@@ -56,16 +67,21 @@
 #monty {
   left: 0;
 }
-
 #pete {
   left: 70px;
 }
 #catlitter {
   position: absolute;
   right: 30px;
-  bottom: 100px;
+  bottom: 83px;
   width: 198px;
   height: 128px;
+}
+#CatDance {
+  position: absolute;
+  left: 30px;
+  bottom: 20px;
+  z-index: 99; 
 }
 
 /* parts of this animation styling were assisted/taught by claude, because this is a new concept to me. However, I will be explaining the code with comments as before */
@@ -75,7 +91,7 @@
   --scale: 4; /*sizes depend on the scale*/
   width: calc(32px * var(--scale));
   height: calc(32px * var(--scale));
-  background-image: url("Sprites/Characters/EnemySpritesheet.png"); /* specific spritesheet for the character, linked from my files */
+  background-image: url("../Images/Characters/EnemySpritesheet.png"); /* specific spritesheet for the character, linked from my files */
   background-size: calc(96px * var(--scale)) calc(32px * var(--scale)); /*scale, affecting images size */
   background-repeat: no-repeat; /* the image shows only once "no-repeat" */
   image-rendering: pixelated; /* helps with image resolution */
@@ -90,13 +106,28 @@
 /*in the world */
 #world-enemy {
   position: absolute;
-  left: 600px;
+  left: 700px;
   top: 150px;
 }
 
 /*during battle */
+#battle-screen {
+  text-align: center;
+}
+
 #Enemy {
   --scale: 8;
+  margin: 0 auto;
+}
+#attack-btn{
+  position:relative;
+  padding: 12px 24px;
+  text-align: left;
+  font-size: 20px;
+  font-family: fantasy;
+  background-color: black;
+  color:white;
+  text-shadow: 0cqmin;
 }
 
 /*npc stuff */
@@ -136,12 +167,22 @@
   margin: 0 0 12px;
   min-height: 2.5em;
 }
-
-#dialogue-next,
 #dialogue-choices button {
   padding: 10px 16px;
   font-size: 18px;
   touch-action: manipulation;
 }
 
-/*death screen formatting (probably a gif or an image for the background, font change... font color...)*/
+/*image for the background*/
+#OuterSpace{
+  position: relative;
+  width: 1200px;
+  height: 500px;
+  image-rendering: pixelated;
+}
+#Planet{
+  position: absolute;
+  top:50px;
+  left:100px;
+  z-index: 99;
+}

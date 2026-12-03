@@ -28,11 +28,11 @@ function attack() {
 
 //enemy's hitpoints
     enemyHealth = enemyHealth - 25; //this subtracts 25 from the enemy's health bar after using the attack button. 
-    log("You fought the ???.");
+    log("You fought the Enemy. You did 25 DMG!");
     if (enemyHealth <= 0){
         enemyHealth = 0; // makes it so that the enemy's hp shows as 0 (not a negative num)
         updateScreen();
-        endBattle("??? ran away, never to be seen again...")
+        endBattle("Enemy ran away, never to be seen again...")
         setTimeout(function () {
           enemyAlive = false;
           document.getElementById("world-enemy").style.display = "none"; // enemy wont show up if defeated
@@ -42,7 +42,7 @@ function attack() {
     }
 //player's hit points
     playerHealth = playerHealth - 20; // enemy will always attack
-    log("!!!");
+    log("Enemy hit Player, dealing 20 DMG!");
     if (playerHealth <= 0){
         playerHealth = 0;
         updateScreen();
@@ -61,9 +61,6 @@ document.getElementById("start-btn").addEventListener("click", function () {
   showScreen("world");
 });
 
-document.getElementById("test-battle-btn").addEventListener("click", function () {
-  startBattle(); //test button if you just want to use the battle feature
-});
 document.getElementById("retry-btn").addEventListener("click", function () {
   resetBattle();
   playerX = 100;
@@ -138,8 +135,9 @@ function move(direction) {
     return;
   }
 
-  playerX = Math.max(0, Math.min(playerX, 1500 - playerSize)); // player shouldnt move away from the box
-  playerY = Math.max(0, Math.min(playerY, 500 - playerSize));
+  const world = document.getElementById("world");
+  playerX = Math.max(0, Math.min(playerX, world.clientWidth - playerSize)); // player shouldnt move away from the box
+  playerY = Math.max(0, Math.min(playerY, world.clientHeight - playerSize)); //worldclient height means that the movement will adjust with the world as needed.
 
   placePlayer();
   checkCollision();
@@ -161,7 +159,7 @@ function handleKey(event) {
     move("down");
   }
     if (key === "e" && !event.repeat) {
-    interact(); // for the dialogue :)
+    interact(); // for the dialogue! not movement related
   }
 }
 
@@ -207,16 +205,17 @@ const catLines = [
 
 ];
 
+// most of this was assisted by Claude or the internet, since I do not have much experience with JavaScript. 
 function showLine() {
   const line = dialogueLines[dialogueIndex];
   document.getElementById("dialogue-speaker").textContent = line.speaker;
   document.getElementById("dialogue-text").textContent = line.text;
 
-  // on the last line, swap the Next button for the OK button
   const isLast = dialogueIndex === dialogueLines.length - 1;
   choosing = isLast;
   document.getElementById("dialogue-next").hidden = isLast;
   document.getElementById("dialogue-choices").hidden = !isLast;
+  //after the last piece of dialogue & player chooses a response, everything is hidden
 }
 
 
@@ -225,20 +224,21 @@ function nextLine() {
   showLine();
 }
 
+//below i have utilized true and false statements to play if certain conditions are met. 
 function openDialogue() {
   dialogueOpen = true;
   dialogueLines = catLines;
   dialogueIndex = 0;
   document.getElementById("dialogue-box").hidden = false;
   showLine();
-  updateTalkButton();
+  updateTalkButton(); //talk button visibility is updated.
 }
 
 function closeDialogue() {
   dialogueOpen = false;
   choosing = false;
-  document.getElementById("dialogue-box").hidden = true;
-  updateTalkButton();
+  document.getElementById("dialogue-box").hidden = true; //hidden until interaction 
+  updateTalkButton(); // talk button shows before and after the dialogue is opened or closed
 }
 
 
@@ -250,9 +250,9 @@ function interact() {
 
   if (dialogueOpen) {
     if (choosing) {
-      closeDialogue(); 
+      closeDialogue(); //dialogue should wrap up after the player makes a choice
     } else {
-      nextLine();
+      nextLine(); //if player isn't choosing, then the next line is added.
     }
     return;
   }
