@@ -32,14 +32,15 @@
   <div id="world">
     <img id="OuterSpace" src="Images/Environment/OuterSpace.png" alt="space">
     <img id="Planet" src="Images/Environment/Planet.png" alt="planet">
-    <img id="CatDance" src="Images/Environment/catdance.gif" alt="a dancer">
-    <img id="player" src="Images/Characters/player_side.png" alt="you, the player character">
+    <div id="player" role="img" aria-label="you, the player character"></div> <!--Modified for animation, assisted by Claude.-->
     <img id="catlitter" src="Images/Environment/catlitter.png" alt="cat litter box">
     <div id="cats">
       <img id="pete" src="Images/Characters/pete_leftsit.png" alt="pete npc character"> <!--my friend's cat Pete-->
       <img id="monty" src="Images/Characters/monty_sit.png" alt="monty npc character"> <!--my cat Monty-->
     </div> <!-- closing tag for cats-->
+    <img id="neil" src="Images/Characters/neil.png" alt="Neil the space cat">
     <div id="world-enemy" class="enemy-sprite"></div>
+    <p id="items">Items: <span id="items-text">none</span> <img id="item-sword" src="Images/Other/spacesword.png" alt="Sword" hidden></p> <!--hidden until npc talk!-->
   </div> <!--closing tag for world-->
 
   <!--button controls-->
@@ -65,17 +66,27 @@
 <!---battle screen-->
 <div id="battle-screen" class="screen">
   <div id="Enemy" class="enemy-sprite"></div>
-  <p>Player HP <span id="player-hp">125</span></p>
-  <div id="log"></div>
   <p>Enemy HP: <span id="enemy-hp">100</span></p>
+  <progress id="enemy-bar" value="100" max="100" aria-label="Enemy health"></progress>
+  <div id="log"></div>
+  <img id="battle-sword" src="Images/Other/spacesword.png" alt="battling sword" hidden>
+  <p>Player HP: <span id="player-hp">125</span></p>
+  <progress id="player-bar" value="125" max="125" aria-label="Player health"></progress>
   <button id="attack-btn">Attack</button>
 </div>
 
 <!-- death screen -->
 <div id="death-screen" class="screen">
-  <h1>Y O U   F E L L . . . </h1>
+  <h1>YOU   FELL . . . </h1>
   <p>All HOPE isn't lost yet!</p>
   <button id="retry-btn">Continue</button>
+  <!-- win screen -->
+</div>
+<div id="win-screen" class="screen">
+  <h1>VICTORY</h1>
+  <p>After recieving Neil's help, you were victorious in your efforts. Pete and Monty now have their beloved litterbox back. </p>
+  <button id="again-btn">Continue...</button>
+</div>
 </div>
 </main>
 
