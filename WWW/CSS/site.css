@@ -1,17 +1,19 @@
 /* formatting for the homepage and such */
 body {
   margin: 0;
+  background: black;
+  color: white;
+  font-family:'Courier New', Courier, monospace;
 }
 
 header {
   position:relative;
   padding: 10px 20px;
-  background: black;
-  background-image: url(SpaceBanner.gif);
-  color: white;
+  background-image: url(Images\Environment\OuterSpace.png);
   text-align: center;
-  font-family:fantasy;
-  z-index: 99
+  font-family:'Courier New', Courier, monospace;
+  z-index: 99;
+  border-bottom: 2px solid #333;
 }
 
 nav ul {
@@ -21,6 +23,8 @@ nav ul {
   display: flex;
   gap: 10px;
   text-align: center;
+  justify-content: center;
+  flex-wrap: wrap;
 }
 
 nav a {
@@ -35,10 +39,15 @@ nav a:hover {
   background: white;
   color: black;
 }
-
+#CatDance {
+  position: absolute;
+  left: 30px;
+  bottom: 20px;
+  z-index: 99; 
+}
 main {
   padding: 20px;
-  font-family: fantasy;
+  font-family: 'Courier New', Courier, monospace;
   text-align: center;
 }
 
@@ -57,4 +66,15 @@ footer {
   width: 300px;
   height: 300px;
   image-rendering: pixelated;
+}
+footer {
+  border-top: 2px solid #333;
+}
+
+/* phone formatting */
+@media (max-width: 900px) {
+  nav a {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
 }

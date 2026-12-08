@@ -1,15 +1,20 @@
 // player and enemy health
 let enemyHealth = 100;
 let playerHealth = 125;
+let hasSword = false; // this will be true, after interacting w/ neil npc
 
-//battle messages
+//battle information/messages that are shown after each interactiom
 function log(message) {
-  document.getElementById("log").innerHTML += "<p>" + message + "</p>";
-}
+  const box = document.getElementById("log");
+  box.innerHTML += "<p>" + message + "</p>";
+  box.scrollTop = box.scrollHeight; // each new message will be shown
+} 
 
-function updateScreen(){ // screen should update w/ the correct values
+function updateScreen(){ // screen should update w/ the correct values. bars are shown to indicate progress. 
     document.getElementById("enemy-hp").textContent = enemyHealth;
     document.getElementById("player-hp").textContent = playerHealth;
+    document.getElementById("enemy-bar").value = enemyHealth;
+    document.getElementById("player-bar").value = playerHealth;
 }
 
 function endBattle(message) { //this ends the battle after one character has won or lost.
@@ -23,12 +28,17 @@ function resetBattle() {
   document.getElementById("attack-btn").disabled = false;
   updateScreen();
 }
-//battle functions
-function attack() {
 
+function attack() {
 //enemy's hitpoints
-    enemyHealth = enemyHealth - 25; //this subtracts 25 from the enemy's health bar after using the attack button. 
-    log("You fought the Enemy. You did 25 DMG!");
+    const damage = hasSword ? 25 : 5; // damage will be low without the sword. you will lose.
+    enemyHealth = enemyHealth - damage; //this subtracts the damage from the enemy's health bar after using the attack button.
+    if (hasSword) {
+      log("The sword is powerful! You did " + damage + " DMG!");
+      swingSword(); //animation plays pulled from function and combined w/ css styling.
+    } else {
+      log("You did " + damage + " DMG... Maybe you need some help with this fight.");
+    }
     if (enemyHealth <= 0){
         enemyHealth = 0; // makes it so that the enemy's hp shows as 0 (not a negative num)
         updateScreen();
@@ -68,12 +78,13 @@ document.getElementById("retry-btn").addEventListener("click", function () {
   placePlayer();
   showScreen("world");
 });
-
-
+document.getElementById("again-btn").addEventListener("click", function () {
+  location.reload(); // reload the game, send to menu
+});
 //player movement
 let playerX = 100;
 let playerY = 100;
-const speed = 10;
+const speed = 240;
 const playerSize = 128;
 let enemyAlive = true; // enemy status
 
@@ -81,11 +92,13 @@ let enemyAlive = true; // enemy status
 
 function placePlayer() {
   const player = document.getElementById("player");
-  player.style.left = playerX + "px";
-  player.style.top = playerY + "px";
+  player.style.left = Math.round(playerX) + "px";
+  player.style.top = Math.round(playerY) + "px";
+  player.scrollIntoView({ block: "nearest", inline: "center" }); //screen should follow the player, because of this function. 
   updateTalkButton();
 }
 function startBattle() {
+  document.getElementById("battle-sword").hidden = !hasSword; // if the player has the item, then the item is shown in battle. 
   resetBattle();
   showScreen("battle");
 }
@@ -108,104 +121,230 @@ function checkCollision() {
     startBattle(); //battle begins once the player is in contact with enemy.
   }
 }
+//movement stuff
+//DISCLAIMER! This was heavily assisted by Claude! I wanted to see how to do this for my own enjoyment. I didn't want the player to be static. 
+const held = { left: false, right: false, up: false, down: false }; //current held buttons
 
-function move(direction) {
-  const worldScreen = document.getElementById("world-screen");
-  if (!worldScreen.classList.contains("active")) {
-    return;
-  }
+//keyboard key becomes direction. 
+const keyToDirection = {
+  a: "left", arrowleft: "left",
+  d: "right", arrowright: "right",
+  w: "up", arrowup: "up",
+  s: "down", arrowdown: "down"
+};
 
-  const player = document.getElementById("player");
-
-  if (direction === "left") {
-    playerX = playerX - speed;
-    player.style.transform = "scaleX(1)";
-  }
-  if (direction === "right") {
-    playerX = playerX + speed;
-    player.style.transform = "scaleX(-1)";
-  }
-  if (direction === "up") {
-    playerY = playerY - speed;
-  }
-  if (direction === "down") {
-    playerY = playerY + speed;
-  }
-    if (dialogueOpen) { //player shouldnt be able to move when npc dialogue runs
-    return;
-  }
-
-  const world = document.getElementById("world");
-  playerX = Math.max(0, Math.min(playerX, world.clientWidth - playerSize)); // player shouldnt move away from the box
-  playerY = Math.max(0, Math.min(playerY, world.clientHeight - playerSize)); //worldclient height means that the movement will adjust with the world as needed.
-
-  placePlayer();
-  checkCollision();
-}
-// player on laptop/desktop can move with both the arrow keys & the wasd keys.
-function handleKey(event) {
+function handleKeyDown(event) {
   const key = event.key.toLowerCase();
+  const direction = keyToDirection[key];
 
-  if (key === "a" || key === "arrowleft") {
-    move("left");
+  if (direction) {
+    held[direction] = true;
+    event.preventDefault(); // stops the arrow keys from scrolling the page
   }
-  if (key === "d" || key === "arrowright") {
-    move("right");
-  }
-  if (key === "w" || key === "arrowup") {
-    move("up");
-  }
-  if (key === "s" || key === "arrowdown") {
-    move("down");
-  }
-    if (key === "e" && !event.repeat) {
+
+  if (key === "e" && !event.repeat) {
     interact(); // for the dialogue! not movement related
   }
 }
 
-document.addEventListener("keydown", handleKey);
+function handleKeyUp(event) {
+  const direction = keyToDirection[event.key.toLowerCase()];
+  if (direction) {
+    held[direction] = false;
+  }
+}
 
-//function for buttons when clicked by user
-document.querySelectorAll("#dpad button").forEach(function (button) { // allows character to move
-  button.addEventListener("click", function () {
-    move(button.dataset.direction); 
+function releaseAll() {
+  held.left = false;
+  held.right = false;
+  held.up = false;
+  held.down = false;
+}
 
+document.addEventListener("keydown", handleKeyDown);
+document.addEventListener("keyup", handleKeyUp);
+window.addEventListener("blur", releaseAll);
+
+// on-screen buttons
+document.querySelectorAll("#dpad button").forEach(function (button) {
+  const direction = button.dataset.direction;
+
+  button.addEventListener("pointerdown", function (event) {
+    event.preventDefault();
+    held[direction] = true;
+  });
+
+  ["pointerup", "pointerleave", "pointercancel"].forEach(function (eventName) {
+    button.addEventListener(eventName, function () {
+      held[direction] = false;
+    });
   });
 });
+//working out frames 
+let facing = "side"; // "side", "front", or "back"
+
+function showPlayerFrame(dx, dy) {
+  const player = document.getElementById("player");
+  const moving = dx !== 0 || dy !== 0;
+
+  // work out which way he faces (left/right wins over up/down)
+  if (dx < 0) {
+    facing = "side";
+    player.style.transform = "scaleX(1)"; 
+  } else if (dx > 0) {
+    facing = "side";
+    player.style.transform = "scaleX(-1)"; // mirroring the sprite
+  } else if (dy < 0) {
+    facing = "back";
+    player.style.transform = "scaleX(1)";
+  } else if (dy > 0) {
+    facing = "front";
+    player.style.transform = "scaleX(1)";
+  }
+
+  // turn the CSS classes on or off to match
+  player.classList.toggle("face-front", facing === "front");
+  player.classList.toggle("face-back", facing === "back");
+  player.classList.toggle("walking", moving && facing === "side");
+}
+let lastTime = null;
+
+function updatePlayer(time) {
+  // seconds since the last frame (capped so a lag spike can't teleport the player)
+  if (lastTime === null) {
+    lastTime = time;
+  }
+  const seconds = Math.min((time - lastTime) / 1000, 0.05);
+  lastTime = time;
+
+  const worldScreen = document.getElementById("world-screen");
+  const canMove = worldScreen.classList.contains("active") && !dialogueOpen;
+
+  let dx = 0; // -1 = left, 1 = right
+  let dy = 0; // -1 = up, 1 = down
+  if (canMove) {
+    if (held.left) { dx = dx - 1; }
+    if (held.right) { dx = dx + 1; }
+    if (held.up) { dy = dy - 1; }
+    if (held.down) { dy = dy + 1; }
+  }
+
+  if (dx !== 0 || dy !== 0) {
+    playerX = playerX + dx * speed * seconds;
+    playerY = playerY + dy * speed * seconds;
+
+    const world = document.getElementById("world");
+    playerX = Math.max(0, Math.min(playerX, world.clientWidth - playerSize));
+    playerY = Math.max(0, Math.min(playerY, world.clientHeight - playerSize));
+
+    placePlayer();
+    checkCollision();
+  } 
+  showPlayerFrame(dx, dy);
+  requestAnimationFrame(updatePlayer); // run again on the next frame
+  }
+requestAnimationFrame(updatePlayer);
+
 
 // dialogue
 let dialogueOpen = false; 
 let choosing = false; 
 let dialogueLines = []; // lines read
-let dialogueIndex = 0; // I noticed indexing is similar across coding languages. I am also learning python so I can infer that 0 is the first line
-
+let dialogueIndex = 0; // I noticed indexing is similar across coding languages. I am also learning python so I can infer that 0 is the first index
+let currentNpc = null; //the player's current interaction is null. 
 
 // collision, similar to the enemy
-function nearCats() {
-  const cats = document.getElementById("cats"); // pulled from index
-  const margin = 40; // works similar to padding
+//you can either speak to the cats, or neil. 
+const npcs = [
+  {
+    id: "cats",
+    getLines: function () { //calling the function to get the lines, to return them to the screen
+      return [
+        { speaker: "Pete and Monty", text: "Don't forget to change the litterbox." }
+      ];
+    }
+  },
+  {
+    id: "neil",
+    getLines: function () {
+      if (hasSword) {
+        // second interaction lines if the player talks to neil while having the sword.. 
+        return [
+          { speaker: "Neil", text: "We're counting on you, please go defeat that thing!" }
+        ];
+      }
+      // first interaction  lines
+      return [
+        { speaker: "Neil", text: "Here, I have something for you. It will help you defeat our perturber." },
+        { speaker: "Neil", text: "He seems to be guarding the litter box. Monty and Pete need you to help them. He's been there since..." },
+        { speaker: "Neil", text: "Nevermind all of that. Take this Space Sword, and go!" }, // commas ensure that everything is added correctly.
+        { speaker: "Neil", text: "(You got the Space Sword.)" }
+      ];
+    },
+    afterTalk: function () {
+      giveSword(); //added to inventory
+    }
+  },
+  {
+    id: "catlitter",
+    getLines: function () {
+      if (enemyAlive) {
+        return [
+          { speaker: "Litter Box", text: "Seems to be full of gold. The enemy spies treasure inside..." }
+        ];
+      }
+      return [
+        { speaker: "Litter Box", text: "You were able to defeat him. The cats are pleased." }
+      ];
+    },
+    afterTalk: function () {
+      if (!enemyAlive) {
+        showScreen("win");
+      }
+    }
+  }
+];
 
+//player standing next to the element with specific id.
+function isNear(elementId) {
+  const el = document.getElementById(elementId);
+  const margin = 40; // works similar to padding
+  if (!el) {
+    return false; //if else
+  }
   return (
-    playerX < cats.offsetLeft + cats.offsetWidth + margin &&
-    playerX + playerSize > cats.offsetLeft - margin &&
-    playerY < cats.offsetTop + cats.offsetHeight + margin &&
-    playerY + playerSize > cats.offsetTop - margin
+    playerX < el.offsetLeft + el.offsetWidth + margin &&
+    playerX + playerSize > el.offsetLeft - margin &&
+    playerY < el.offsetTop + el.offsetHeight + margin &&
+    playerY + playerSize > el.offsetTop - margin
   );
 }
 
+
+function findNearbyNpc() {
+  return npcs.find(function (npc) {
+    return isNear(npc.id);
+  });
+}
+
+// the purpose interaction with the space cat Neil :)
+function giveSword() {
+  hasSword = true;
+  document.getElementById("items-text").textContent = "Space Sword"; // items, and then the name of the sword
+  document.getElementById("item-sword").hidden = false; // the sword is not hidden anymore after the interaction. 
+}
+function swingSword() {
+  const sword = document.getElementById("battle-sword"); // pulls the item into the function
+  sword.classList.remove("swing"); //swings
+  void sword.offsetWidth; // animation can replay during battle
+  sword.classList.add("swing");
+}
 // collision checking, talk button shown when nearby.
 function updateTalkButton() {
   const talkBtn = document.getElementById("talk-btn");
-  talkBtn.hidden = dialogueOpen || !nearCats();
+  talkBtn.hidden = dialogueOpen || !findNearbyNpc(); //updated from just findcats to findnearbynpc, since later I added neil.
 }
-
-
-const catLines = [
-  { speaker: "Pete and Monty", text: "Don't forget to change the litterbox." }
-
-];
-
-// most of this was assisted by Claude or the internet, since I do not have much experience with JavaScript. 
+// most of this was assisted by Claude or the internet, since I do not have much experience with JavaScript and making npc dialogue. 
 function showLine() {
   const line = dialogueLines[dialogueIndex];
   document.getElementById("dialogue-speaker").textContent = line.speaker;
@@ -215,7 +354,7 @@ function showLine() {
   choosing = isLast;
   document.getElementById("dialogue-next").hidden = isLast;
   document.getElementById("dialogue-choices").hidden = !isLast;
-  //after the last piece of dialogue & player chooses a response, everything is hidden
+  //after the last piece of dialogue & player chooses a response, everything should now be hidden
 }
 
 
@@ -224,21 +363,27 @@ function nextLine() {
   showLine();
 }
 
-//below i have utilized true and false statements to play if certain conditions are met. 
-function openDialogue() {
+//below i have utilized true and false statements to play if certain conditions are met. in this case, for the npcs
+function openDialogue(npc) {
   dialogueOpen = true;
-  dialogueLines = catLines;
-  dialogueIndex = 0;
+  currentNpc = npc; // the current speakers data
+  dialogueLines = npc.getLines(); // the lines for the npc called in order.
+  dialogueIndex = 0; //index begins at zero for the lines,
   document.getElementById("dialogue-box").hidden = false;
   showLine();
-  updateTalkButton(); //talk button visibility is updated.
+  updateTalkButton(); // talk button is updated for the lines progression
 }
 
 function closeDialogue() {
+  const npc = currentNpc; 
+  currentNpc = null;
   dialogueOpen = false;
   choosing = false;
-  document.getElementById("dialogue-box").hidden = true; //hidden until interaction 
-  updateTalkButton(); // talk button shows before and after the dialogue is opened or closed
+  document.getElementById("dialogue-box").hidden = true; //the dialogue box will NOT show unless the player is close. thus, hidden = true
+  updateTalkButton();
+  if (npc && npc.afterTalk) {
+    npc.afterTalk(); // after an npc talks, a world element changes
+  }
 }
 
 
@@ -257,8 +402,9 @@ function interact() {
     return;
   }
 
-  if (nearCats()) { //if statement that checks if the player is near the npcs.
-    openDialogue(); 
+  const npc = findNearbyNpc(); // this will check if the player is near an npc.
+  if (npc) {
+    openDialogue(npc); // dialogue box is called to open
   }
 }
 

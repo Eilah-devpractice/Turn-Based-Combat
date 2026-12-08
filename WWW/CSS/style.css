@@ -37,7 +37,9 @@
   width: 70px;
   height: 70px;
   font-size: 28px;
-  touch-action: manipulation;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none /*"gets rid of text highlighting, specifically on safari" (W3 schools)*/
 }
 
 /* character and kitties styling*/
@@ -46,7 +48,27 @@
   left: 100px;
   top: 100px;
   width: 128px;
+  height: 128px;
+  background-image: url("../Images/Characters/player_spritesheet.png");
+  background-size: 768px 128px; /* Claude mentions that this is "the whole 384x64 sheet, doubled." */
+  background-repeat: no-repeat; 
+  background-position: -256px 0; /* frame 2. Standing, side view */
   image-rendering: pixelated;
+}
+
+#player.face-front {
+   background-position: 0 0; 
+  }
+#player.face-back { 
+  background-position: -128px 0; 
+}
+#player.walking {
+  animation: walk-side 0.4s steps(2) infinite;
+}
+
+@keyframes walk-side {
+  from { background-position: -384px 0; }
+  to   { background-position: -640px 0; }
 }
 
 #cats {
@@ -77,12 +99,7 @@
   width: 198px;
   height: 128px;
 }
-#CatDance {
-  position: absolute;
-  left: 30px;
-  bottom: 20px;
-  z-index: 99; 
-}
+
 
 /* parts of this animation styling were assisted/taught by claude, because this is a new concept to me. However, I will be explaining the code with comments as before */
 
@@ -106,13 +123,49 @@
 /*in the world */
 #world-enemy {
   position: absolute;
-  left: 700px;
+  left: 800px;
   top: 150px;
 }
 
 /*during battle */
 #battle-screen {
   text-align: center;
+}
+
+#battle-screen.active {
+  max-width: 700px;
+  margin: 20px auto;
+  padding: 20px;
+  background: #111;
+  border: 4px solid white;
+  border-radius: 8px;
+}
+
+progress {
+  display: block;
+  width: 80%;
+  height: 20px;
+  margin: 0 auto 10px;
+  accent-color: #e04040;
+}
+
+#player-bar {
+  accent-color: #4caf50;
+}
+
+#log {
+  height: 110px;
+  overflow-y: auto;
+  margin: 12px 0;
+  padding: 8px;
+  background: black;
+  border: 2px solid #555;
+  text-align: left;
+  font-family: "Courier New", monospace;
+}
+
+#log p {
+  margin: 4px 0;
 }
 
 #Enemy {
@@ -127,13 +180,13 @@
   font-family: fantasy;
   background-color: black;
   color:white;
-  text-shadow: 0cqmin;
 }
 
 /*npc stuff */
 [hidden] {
   display: none !important; /*doesnt display & is prioritized*/
 }
+
 /* talk button and dialogue box */
 #talk-btn {
   display: block;
@@ -146,16 +199,17 @@
 #dialogue-box {
   position: fixed;
   bottom: 20px;
+  text-align: left;
   left: 50%;
   transform: translateX(-50%);
   width: min(600px, 90vw);
   padding: 16px;
   background: rgb(0, 0, 0);
   color: white;
-  border: 4px solid rgb(0, 0, 0);
+  border: 4px solid rgb(255, 255, 255);
   font-size: 20px;
   z-index: 10;
-  font-family: "Comic Sans MS", "Comic Sans", cursive;
+  font-family: "Comic Sans MS", "Comic Sans", cursive; /* for humor purposes, I know this font is very ugly */
 }
 
 #dialogue-speaker {
@@ -182,7 +236,150 @@
 }
 #Planet{
   position: absolute;
+  image-rendering: pixelated;
   top:50px;
   left:100px;
+  z-index: 99; /*i forced the image to the front using the x index function that works like layers. */
+}
+#neil{
+  position: absolute;
+  image-rendering: pixelated;
+  bottom: 200px;
+  right: 600px;
   z-index: 99;
+}
+#items {
+  color: #f6f9a0;
+  font-size: 14px;
+}
+
+/* button design */
+button {
+  font-family: fantasy;
+  background: black;
+  color: white;
+  border: 2px solid white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: white;
+  color: black;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/*claude suggested screen fading per menu choice, so I have added it. */
+.screen.active {
+  animation: fade-in 0.4s;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* centering the world. */
+#world {
+  margin: 0 auto;
+  border: 5px solid #555;
+}
+
+/* nothing should draw on top of the dialogue box */
+#dialogue-box {
+  z-index: 200;
+}
+/* Talk button: floats above the bottom of the screen */
+#talk-btn {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 160;
+}
+
+/* in this section, the game is formatted for an android phone because I have to package it */
+@media (max-width: 900px) {
+  #dpad {
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    opacity: 0.8;
+    z-index: 150;
+  }
+
+  #dpad button {
+    width: 80px;
+    height: 80px;
+    font-size: 32px;
+  }
+
+  #talk-btn {
+    bottom: 110px;
+  }
+
+  #Enemy {
+    --scale: 5;
+  }
+
+  #battle-screen.active {
+    margin: 10px;
+    padding: 12px;
+  }
+
+  #hint {
+    display: none;
+  }
+
+}
+#win-screen.active {
+  padding: 80px 20px;
+}
+
+#win-screen h1 {
+  color: #f4fef7;
+  font-size: 48px;
+  letter-spacing: 4px;
+}
+#items{
+  border: 2px solid rgb(255, 255, 255);
+  font-family: 'Courier New', Courier, monospace;
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background: black;
+  margin-top: 10px;
+  margin-bottom: 10px;
+  margin-left: 5px;
+  margin-right: 5px;
+}
+/* item bar sword */
+#item-sword {
+  height: 28px;
+  vertical-align: middle;
+  image-rendering: pixelated;
+}
+/*in battle */
+#battle-sword {
+  display: block;
+  width: 96px;
+  margin: 0 auto;
+  image-rendering: pixelated;
+  transform-origin: bottom center;
+}
+#battle-sword.swing {
+  animation: swing 0.3s;
+}
+
+@keyframes swing { /*a short animation when the player battles w/ the sword*/
+  0%   { transform: rotate(0deg); }
+  50%  { transform: rotate(-60deg); }
+  100% { transform: rotate(0deg); }
 }
